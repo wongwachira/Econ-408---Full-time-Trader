@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full-time Trader Career Desire Simulator | ECON408 DSS</title>
+  <style>
+    :root {
+      --navy: #1f4e78;
+      --blue: #2e75b6;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --border: #d9e2ec;
+      --text: #1e293b;
+      --muted: #64748b;
+      --red: #c0504d;
+      --green: #2f855a;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(135deg, #1f4e78, #2e75b6);
+      color: #fff;
+      padding: 28px 20px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    header h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.65rem;
+    }
+    header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.96rem;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .disclaimer {
+      margin: 18px 0;
+      padding: 12px 16px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-left: 5px solid var(--amber);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #78350f;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 14px 0;
+      font-size: 1.12rem;
+      color: var(--navy);
+      border-bottom: 2px solid #edf2f7;
+      padding-bottom: 8px;
+    }
+    .card h3 {
+      margin: 14px 0 8px 0;
+      font-size: 0.98rem;
+      color: var(--blue);
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+    .control { margin-bottom: 16px; }
+    .val-pill {
+      float: right;
+      background: #e6f0fa;
+      color: var(--navy);
+      padding: 1px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    select, input[type="range"] {
+      width: 100%;
+    }
+    select {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+    .help {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    button {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi .k-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi .k-val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .kpi.red .k-val { color: var(--red); }
+    .kpi.green .k-val { color: var(--green); }
+    .bar-chart {
+      margin-top: 8px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 64px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+    @media (max-width: 520px) {
+      .bar-row { grid-template-columns: 125px 1fr 56px; font-size: 0.8rem; }
+    }
+    .bar-track {
+      height: 22px;
+      background: #edf2f7;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.35s ease;
+    }
+    .bar-pct {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: center;
+    }
+    th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 600;
+    }
+    td:first-child, th:first-child { text-align: left; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .neg { color: var(--red); font-weight: 600; }
+    .pos { color: var(--green); font-weight: 600; }
+    .error-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .insight-box {
+      background: #f0f7ff;
+      border-left: 4px solid var(--blue);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 18px 16px 32px;
+    }
+    .eq {
+      font-family: Consolas, "Courier New", monospace;
+      background: #f1f5f9;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="badge">ECON408: Assignment 4.2 — Interactive DSS</div>
+      <h1>Full-time Trader Career Desire Simulator</h1>
+      <p>ระบบสนับสนุนการตัดสินใจจำลองผลของ “ความไม่แน่นอนของรายได้” ต่อความต้องการเลือกประกอบอาชีพ Full-time Trader เทียบกับงานประจำ (25,000 บาท/เดือน)</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="disclaimer">
+      <strong>ข้อควรทราบสำคัญ (Synthetic Data Disclaimer):</strong>
+      ค่าสัมประสิทธิ์ในระบบนี้ได้มาจากผลการประมาณค่า <strong>ข้อมูลสังเคราะห์ (Synthetic Data)</strong> ใน Assignment 4.1 รายวิชา ECON408 เพื่อการศึกษาและสาธิตกระบวนการวิจัยเท่านั้น <strong>ไม่ใช่หลักฐานเชิงประจักษ์จากนักศึกษามหาวิทยาลัยเชียงใหม่จริง</strong> และไม่ใช่คำแนะนำการลงทุน
+    </div>
+
+    <div class="card">
+      <h2>คำแนะนำการใช้งาน (User Instructions)</h2>
+      <p style="margin:0;font-size:0.9rem;">
+        1. เลือก <strong>โหมดสถานการณ์แบบจำลอง</strong> (แนะนำ <em>Realistic</em> เป็นค่าเริ่มต้น) &nbsp;|&nbsp;
+        2. ปรับ <strong>ระดับความผันผวนของรายได้ (MPS)</strong> และคุณลักษณะส่วนบุคคลทางด้านซ้าย &nbsp;|&nbsp;
+        3. กด <strong>Run Simulation</strong> เพื่อดูความน่าจะเป็นของระดับความต้องการทั้ง 5 ระดับและค่า <strong>AME</strong> เปรียบเทียบกัน
+      </p>
+    </div>
+
+    <div class="grid">
+      <!-- INPUT PANEL -->
+      <section class="card">
+        <h2>Input Panel — ปรับตัวแปรจำลอง</h2>
+
+        <div class="control">
+          <label for="scenarioMode">โหมดสถานการณ์ (Model Scenario)</label>
+          <select id="scenarioMode">
+            <option value="ideal">Ideal (n=175, ข้อมูลรบกวนต่ำ)</option>
+            <option value="realistic" selected>Realistic (n=159, ค่าเริ่มต้น)</option>
+            <option value="adverse">Adverse (n=161, ความผันผวน/เบี่ยงเบนสูง)</option>
+          </select>
+          <div class="help">ใช้ชุดค่าสัมประสิทธิ์ที่ประมาณได้จากรายงานบทที่ 4</div>
+        </div>
+
+        <div class="control">
+          <label for="riskLevel">ระดับความผันผวนของรายได้ Trader (Risk_s)</label>
+          <select id="riskLevel">
+            <option value="0">0 — ต่ำ (20,000 หรือ 30,000 บาท/เดือน)</option>
+            <option value="1" selected>1 — ปานกลาง (10,000 หรือ 40,000 บาท/เดือน)</option>
+            <option value="2">2 — สูง (0 หรือ 50,000 บาท/เดือน)</option>
+          </select>
+          <div class="help">ตรึงค่าเฉลี่ยคาดหวังเท่ากับงานประจำ 25,000 บาท/เดือน (MPS)</div>
+        </div>
+
+        <div class="control">
+          <label for="riskTolerance">ระดับการยอมรับความเสี่ยง (Tolerance_i) <span class="val-pill" id="tolVal">3</span></label>
+          <input type="range" id="riskTolerance" min="1" max="5" step="1" value="3" />
+          <div class="help">1 = ไม่ชอบความเสี่ยงมาก, 5 = ยอมรับความเสี่ยงได้สูง</div>
+        </div>
+
+        <div class="control">
+          <label for="finLiteracy">คะแนนความรู้ทางการเงิน (FinLit_i) <span class="val-pill" id="finVal">5.0</span></label>
+          <input type="range" id="finLiteracy" min="0" max="10" step="0.5" value="5.0" />
+          <div class="help">พารามิเตอร์ควบคุมจาก DGP บทที่ 3–4 (γ₁ = +0.15)</div>
+        </div>
+
+        <div class="control">
+          <label for="tradingExp">ประสบการณ์การลงทุน/การเทรด (TradeExp_i)</label>
+          <select id="tradingExp">
+            <option value="0" selected>0 — ไม่มีประสบการณ์</option>
+            <option value="1">1 — มีประสบการณ์</option>
+          </select>
+          <div class="help">พารามิเตอร์ควบคุมจาก DGP บทที่ 3–4 (γ₂ = +0.40)</div>
+        </div>
+
+        <div class="control">
+          <label for="savingsHigh">ระดับเงินออมสำรอง (SavingsHigh_i)</label>
+          <select id="savingsHigh">
+            <option value="0" selected>0 — เงินออมปกติ/น้อย</option>
+            <option value="1">1 — เงินออมระดับสูง</option>
+          </select>
+          <div class="help">พารามิเตอร์ควบคุมจาก DGP บทที่ 3–4 (γ₃ = +0.25)</div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="runBtn">Run Simulation</button>
+          <button type="button" class="btn-secondary" id="resetBtn">Reset to Default</button>
+        </div>
+        <div class="error-box" id="errorBox"></div>
+      </section>
+
+      <!-- RESULTS DASHBOARD -->
+      <div>
+        <section class="card">
+          <h2>Results Dashboard — ผลลัพธ์จากแบบจำลอง Ordered Logit</h2>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="k-label">คะแนนคาดหมาย (1–5)</div>
+              <div class="k-val" id="kpiExpected">-</div>
+            </div>
+            <div class="kpi green">
+              <div class="k-label">P(ต้องการมากที่สุด = 5)</div>
+              <div class="k-val" id="kpiP5">-</div>
+            </div>
+            <div class="kpi red">
+              <div class="k-label">P(ไม่ต้องการ = 1–2)</div>
+              <div class="k-val" id="kpiP12">-</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Latent Score (η)</div>
+              <div class="k-val" id="kpiEta">-</div>
+            </div>
+          </div>
+
+          <h3>การกระจายความน่าจะเป็นของความต้องการเป็น Full-time Trader</h3>
+          <div class="bar-chart" id="barChart"></div>
+
+          <div class="insight-box" id="insightBox" style="margin-top:16px;"></div>
+        </section>
+
+        <section class="card">
+          <h2>การเปรียบเทียบสถานการณ์ (Discrete AME สำหรับโปรไฟล์ปัจจุบัน)</h2>
+          <p style="margin:0 0 8px 0;font-size:0.86rem;color:var(--muted);">
+            แสดงการเปลี่ยนแปลงความน่าจะเป็น (จุดเปอร์เซ็นต์) เมื่อความผันผวนของรายได้เพิ่มขึ้น โดยคงตัวแปรอื่นของผู้ใช้รายนี้ไว้เท่าเดิม
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>ระดับความต้องการ</th>
+                <th>ต่ำ → ปานกลาง (0→1)</th>
+                <th>ปานกลาง → สูง (1→2)</th>
+                <th>ต่ำ → สูง (0→2)</th>
+              </tr>
+            </thead>
+            <tbody id="ameBody"></tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <h2>ตารางอ้างอิงพารามิเตอร์จาก Assignment 4.1 (Synthetic Data)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>N (Long)</th>
+                <th>β₁ Risk (p-value)</th>
+                <th>β₂ Tolerance</th>
+                <th>β₃ Risk×Tol (p-value)</th>
+                <th>AME 0→2 (P=5)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ideal</td><td>525</td>
+                <td>-0.5764 (0.0116)</td><td>+0.4736</td>
+                <td>+0.1334 (0.0473)</td><td class="neg">-3.73%</td>
+              </tr>
+              <tr>
+                <td>Realistic</td><td>477</td>
+                <td>-0.5766 (0.0362)</td><td>+0.5541</td>
+                <td>+0.0864 (0.2926)</td><td class="neg">-9.55%</td>
+              </tr>
+              <tr>
+                <td>Adverse</td><td>483</td>
+                <td>-1.3244 (&lt;0.0001)</td><td>+0.7163</td>
+                <td>+0.2325 (0.0017)</td><td class="neg">-11.17%</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>สมมติฐานและข้อจำกัดของแบบจำลอง (Assumptions & Limitations)</h2>
+      <div class="eq">
+        η = β₁·Risk_s + β₂·Tolerance_i + β₃·(Risk_s × Tolerance_i) + γ₁·FinLit_i + γ₂·TradeExp_i + γ₃·SavingsHigh_i
+        <br />
+        P(Desire ≤ k) = Λ(τₖ − η), โดยที่ Λ(z) = 1 / (1 + e⁻ᶻ) และ τ = [-0.5, 0.8, 2.0, 3.2]
+      </div>
+      <ul style="font-size:0.88rem;margin:12px 0 0 0;padding-left:20px;">
+        <li><strong>แหล่งที่มาของพารามิเตอร์:</strong> ค่า β₁, β₂, β₃ มาจากผลการประมาณค่า Ordered Logit ในรายงาน Assignment 4.1 (Synthetic Data) ส่วน γ₁=0.15, γ₂=0.40, γ₃=0.25 และจุดตัด τ=[-0.5, 0.8, 2.0, 3.2] เป็นค่ากำหนดจากโครงสร้าง DGP บทที่ 3–4 เพื่อการจำลองสถานการณ์</li>
+        <li><strong>ข้อจำกัดสำคัญ:</strong> ไม่สามารถตีความผลลัพธ์นี้เป็นพฤติกรรมจริงหรือผลเชิงสาเหตุในตลาดแรงงานจริงได้ เนื่องจากเป็นข้อมูลสังเคราะห์และการทดลองเชิงสมมติ (hypothetical bias)</li>
+        <li><strong>หมายเหตุเรื่องพจน์ปฏิสัมพันธ์:</strong> ในโหมด <em>Realistic</em> ค่า β₃ มี p-value = 0.2926 (ไม่มีนัยสำคัญทางสถิติที่ระดับ 0.05)</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    รายวิชา ECON408: Research Methods in Economics | มหาวิทยาลัยเชียงใหม่ (พ.ศ. 2569)<br />
+    อ้างอิงโครงร่างงานวิจัย: ความไม่แน่นอนของรายได้กับความต้องการเลือกประกอบอาชีพ Full-time Trader ของนักศึกษามหาวิทยาลัยเชียงใหม่
+  </footer>
+
+  <script>
+    // พารามิเตอร์จากรายงาน Assignment 4.1 (Synthetic Data)
+    const SCENARIO_PARAMS = {
+      ideal:     { label: "Ideal",     beta_risk: -0.5764, beta_tol: 0.4736, beta_inter: 0.1334, p_inter: 0.0473 },
+      realistic: { label: "Realistic", beta_risk: -0.5766, beta_tol: 0.5541, beta_inter: 0.0864, p_inter: 0.2926 },
+      adverse:   { label: "Adverse",   beta_risk: -1.3244, beta_tol: 0.7163, beta_inter: 0.2325, p_inter: 0.0017 }
+    };
+
+    // พารามิเตอร์ควบคุมและจุดตัดจาก DGP บทที่ 3-4
+    const CONTROL_PARAMS = {
+      gamma_fin_lit: 0.15,
+      gamma_trade_exp: 0.40,
+      gamma_savings_high: 0.25,
+      cuts: [-0.5, 0.8, 2.0, 3.2]
+    };
+
+    const DESIRE_LABELS = [
+      "1 — ไม่ต้องการเลย",
+      "2 — ไม่ต้องการ",
+      "3 — เฉยๆ",
+      "4 — ต้องการ",
+      "5 — ต้องการมากที่สุด"
+    ];
+
+    const BAR_COLORS = ["#c0504d", "#d97b78", "#94a3b8", "#5b9bd5", "#2e75b6"];
+
+    function logistic(z) {
+      return 1 / (1 + Math.exp(-z));
+    }
+
+    function predictProbs(modeKey, riskLevel, tol, finLit, tradeExp, savHigh) {
+      const p = SCENARIO_PARAMS[modeKey];
+      const eta =
+        p.beta_risk * riskLevel +
+        p.beta_tol * tol +
+        p.beta_inter * (riskLevel * tol) +
+        CONTROL_PARAMS.gamma_fin_lit * finLit +
+        CONTROL_PARAMS.gamma_trade_exp * tradeExp +
+        CONTROL_PARAMS.gamma_savings_high * savHigh;
+
+      const c = CONTROL_PARAMS.cuts;
+      const cdf = [
+        logistic(c[0] - eta),
+        logistic(c[1] - eta),
+        logistic(c[2] - eta),
+        logistic(c[3] - eta),
+        1.0
+      ];
+      const probs = [
+        cdf[0],
+        Math.max(0, cdf[1] - cdf[0]),
+        Math.max(0, cdf[2] - cdf[1]),
+        Math.max(0, cdf[3] - cdf[2]),
+        Math.max(0, 1.0 - cdf[3])
+      ];
+      return { eta, probs };
+    }
+
+    function formatSignedPct(val) {
+      const pct = val * 100;
+      const sign = pct > 0 ? "+" : "";
+      return `${sign}${pct.toFixed(2)}%`;
+    }
+
+    function validateInputs() {
+      const modeKey = document.getElementById("scenarioMode").value;
+      const riskLevel = Number(document.getElementById("riskLevel").value);
+      const tol = Number(document.getElementById("riskTolerance").value);
+      const finLit = Number(document.getElementById("finLiteracy").value);
+      const tradeExp = Number(document.getElementById("tradingExp").value);
+      const savHigh = Number(document.getElementById("savingsHigh").value);
+
+      const errBox = document.getElementById("errorBox");
+      if (!SCENARIO_PARAMS[modeKey]) {
+        errBox.textContent = "โหมดสถานการณ์ไม่ถูกต้อง";
+        errBox.style.display = "block";
+        return null;
+      }
+      if (![0, 1, 2].includes(riskLevel) || isNaN(tol) || tol < 1 || tol > 5 || isNaN(finLit) || finLit < 0 || finLit > 10) {
+        errBox.textContent = "ค่าตัวแปรนำเข้าอยู่นอกช่วงที่กำหนด กรุณาตรวจสอบอีกครั้ง";
+        errBox.style.display = "block";
+        return null;
+      }
+      errBox.style.display = "none";
+      return { modeKey, riskLevel, tol, finLit, tradeExp, savHigh };
+    }
+
+    function runSimulation() {
+      const inp = validateInputs();
+      if (!inp) return;
+
+      document.getElementById("tolVal").textContent = inp.tol;
+      document.getElementById("finVal").textContent = inp.finLit.toFixed(1);
+
+      const res = predictProbs(inp.modeKey, inp.riskLevel, inp.tol, inp.finLit, inp.tradeExp, inp.savHigh);
+      const expectedScore = res.probs.reduce((acc, pr, idx) => acc + pr * (idx + 1), 0);
+      const p12 = (res.probs[0] + res.probs[1]) * 100;
+      const p5 = res.probs[4] * 100;
+
+      document.getElementById("kpiExpected").textContent = expectedScore.toFixed(2);
+      document.getElementById("kpiP5").textContent = `${p5.toFixed(1)}%`;
+      document.getElementById("kpiP12").textContent = `${p12.toFixed(1)}%`;
+      document.getElementById("kpiEta").textContent = res.eta.toFixed(2);
+
+      // Bar chart
+      const chart = document.getElementById("barChart");
+      chart.innerHTML = "";
+      res.probs.forEach((pr, idx) => {
+        const pct = pr * 100;
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <div>${DESIRE_LABELS[idx]}</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${BAR_COLORS[idx]};"></div>
+          </div>
+          <div class="bar-pct">${pct.toFixed(1)}%</div>
+        `;
+        chart.appendChild(row);
+      });
+
+      // AME table for current user profile
+      const pLow = predictProbs(inp.modeKey, 0, inp.tol, inp.finLit, inp.tradeExp, inp.savHigh).probs;
+      const pMed = predictProbs(inp.modeKey, 1, inp.tol, inp.finLit, inp.tradeExp, inp.savHigh).probs;
+      const pHigh = predictProbs(inp.modeKey, 2, inp.tol, inp.finLit, inp.tradeExp, inp.savHigh).probs;
+
+      const ameBody = document.getElementById("ameBody");
+      ameBody.innerHTML = "";
+      for (let k = 0; k < 5; k++) {
+        const d01 = pMed[k] - pLow[k];
+        const d12 = pHigh[k] - pMed[k];
+        const d02 = pHigh[k] - pLow[k];
+        const cls = (v) => (v < 0 ? "neg" : v > 0 ? "pos" : "");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${DESIRE_LABELS[k]}</td>
+          <td class="${cls(d01)}">${formatSignedPct(d01)}</td>
+          <td class="${cls(d12)}">${formatSignedPct(d12)}</td>
+          <td class="${cls(d02)}">${formatSignedPct(d02)}</td>
+        `;
+        ameBody.appendChild(tr);
+      }
+
+      // Dynamic interpretation
+      const d02_p5 = (pHigh[4] - pLow[4]) * 100;
+      const d02_p12 = ((pHigh[0] + pHigh[1]) - (pLow[0] + pLow[1])) * 100;
+      const modeName = SCENARIO_PARAMS[inp.modeKey].label;
+      const noteInter = inp.modeKey === "realistic"
+        ? " (หมายเหตุ: ในโหมด Realistic พจน์ปฏิสัมพันธ์ β₃ ไม่มีนัยสำคัญทางสถิติ p = 0.2926)"
+        : "";
+      document.getElementById("insightBox").innerHTML =
+        `<strong>การตีความผลลัพธ์ (โหมด ${modeName}):</strong> ` +
+        `สำหรับโปรไฟล์ปัจจุบัน เมื่อความผันผวนของรายได้ขยับจากต่ำ (20k/30k) ไปสู่สูง (0/50k) ` +
+        `โอกาสตอบ “ต้องการมากที่สุด (5)” เปลี่ยนแปลง <strong>${d02_p5 > 0 ? "+" : ""}${d02_p5.toFixed(2)} จุดเปอร์เซ็นต์</strong> ` +
+        `และโอกาสตอบ “ไม่ต้องการ/ไม่ต้องการเลย (1–2)” เปลี่ยนแปลง <strong>${d02_p12 > 0 ? "+" : ""}${d02_p12.toFixed(2)} จุดเปอร์เซ็นต์</strong>${noteInter}`;
+    }
+
+    function resetDefaults() {
+      document.getElementById("scenarioMode").value = "realistic";
+      document.getElementById("riskLevel").value = "1";
+      document.getElementById("riskTolerance").value = "3";
+      document.getElementById("finLiteracy").value = "5.0";
+      document.getElementById("tradingExp").value = "0";
+      document.getElementById("savingsHigh").value = "0";
+      runSimulation();
+    }
+
+    document.getElementById("runBtn").addEventListener("click", runSimulation);
+    document.getElementById("resetBtn").addEventListener("click", resetDefaults);
+    ["scenarioMode", "riskLevel", "riskTolerance", "finLiteracy", "tradingExp", "savingsHigh"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", runSimulation);
+    });
+
+    // Initial render
+    runSimulation();
+  </script>
+</body>
+</html>
