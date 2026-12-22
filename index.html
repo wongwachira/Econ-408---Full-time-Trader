@@ -113,7 +113,8 @@
     select, input[type="range"] {
       width: 100%;
     }
-    select {
+    select, input[type="text"] {
+      width: 100%;
       padding: 9px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -291,6 +292,17 @@
         <h2>Input Panel — ปรับตัวแปรจำลอง</h2>
 
         <div class="control">
+          <label for="studentName">ชื่อ–นามสกุล (ผู้ทดลองใช้ / Peer Evaluator)</label>
+          <input type="text" id="studentName" placeholder="เช่น สมชาย ใจดี" autocomplete="name" />
+        </div>
+
+        <div class="control">
+          <label for="studentId">รหัสนักศึกษา (Student ID)</label>
+          <input type="text" id="studentId" placeholder="เช่น 650110xxx" inputmode="numeric" />
+          <div class="help">ใช้สำหรับบันทึกหลักฐานการทดลองประเมิน (ไม่เปิดเผยข้อมูลส่วนบุคคลในโค้ด)</div>
+        </div>
+
+        <div class="control">
           <label for="scenarioMode">โหมดสถานการณ์ (Model Scenario)</label>
           <select id="scenarioMode">
             <option value="ideal">Ideal (n=175, ข้อมูลรบกวนต่ำ)</option>
@@ -345,12 +357,19 @@
           <button type="button" class="btn-secondary" id="resetBtn">Reset to Default</button>
         </div>
         <div class="error-box" id="errorBox"></div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="btn-secondary" id="exportBtn">Export Result (CSV)</button>
+        </div>
+
       </section>
 
       <!-- RESULTS DASHBOARD -->
       <div>
         <section class="card">
           <h2>Results Dashboard — ผลลัพธ์จากแบบจำลอง Ordered Logit</h2>
+          <div id="participantInfo" style="margin-bottom:12px;padding:8px 12px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:0.86rem;color:var(--muted);">
+            ผู้ทดลองใช้: <strong>-</strong> | รหัสนักศึกษา: <strong>-</strong>
+          </div>
           <div class="kpi-grid">
             <div class="kpi">
               <div class="k-label">คะแนนคาดหมาย (1–5)</div>
@@ -514,6 +533,8 @@
     }
 
     function validateInputs() {
+      const studentName = document.getElementById("studentName").value.trim();
+      const studentId = document.getElementById("studentId").value.trim();
       const modeKey = document.getElementById("scenarioMode").value;
       const riskLevel = Number(document.getElementById("riskLevel").value);
       const tol = Number(document.getElementById("riskTolerance").value);
@@ -532,8 +553,13 @@
         errBox.style.display = "block";
         return null;
       }
+      if (studentId && !/^[A-Za-z0-9_-]{4,20}$/.test(studentId)) {
+        errBox.textContent = "รหัสนักศึกษาควรเป็นตัวอักษรหรือตัวเลข 4–20 ตัว";
+        errBox.style.display = "block";
+        return null;
+      }
       errBox.style.display = "none";
-      return { modeKey, riskLevel, tol, finLit, tradeExp, savHigh };
+      return { studentName, studentId, modeKey, riskLevel, tol, finLit, tradeExp, savHigh };
     }
 
     function runSimulation() {
@@ -552,6 +578,8 @@
       document.getElementById("kpiP5").textContent = `${p5.toFixed(1)}%`;
       document.getElementById("kpiP12").textContent = `${p12.toFixed(1)}%`;
       document.getElementById("kpiEta").textContent = res.eta.toFixed(2);
+      document.getElementById("participantInfo").innerHTML =
+        `ผู้ทดลองใช้: <strong>${inp.studentName || "-"}</strong> | รหัสนักศึกษา: <strong>${inp.studentId || "-"}</strong>`;
 
       // Bar chart
       const chart = document.getElementById("barChart");
@@ -607,6 +635,8 @@
     }
 
     function resetDefaults() {
+      document.getElementById("studentName").value = "";
+      document.getElementById("studentId").value = "";
       document.getElementById("scenarioMode").value = "realistic";
       document.getElementById("riskLevel").value = "1";
       document.getElementById("riskTolerance").value = "3";
@@ -621,6 +651,26 @@
     ["scenarioMode", "riskLevel", "riskTolerance", "finLiteracy", "tradingExp", "savingsHigh"].forEach((id) => {
       document.getElementById(id).addEventListener("input", runSimulation);
     });
+
+    function exportCsv() {
+      const inp = validateInputs();
+      if (!inp) return;
+      const res = predictProbs(inp.modeKey, inp.riskLevel, inp.tol, inp.finLit, inp.tradeExp, inp.savHigh);
+      const expectedScore = res.probs.reduce((acc, pr, idx) => acc + pr * (idx + 1), 0);
+      const csvRows = [
+        ["student_name", "student_id", "scenario", "risk_level", "tolerance", "fin_literacy", "trading_exp", "savings_high", "eta", "expected_score", "p1", "p2", "p3", "p4", "p5"],
+        [inp.studentName, inp.studentId, inp.modeKey, inp.riskLevel, inp.tol, inp.finLit, inp.tradeExp, inp.savHigh, res.eta.toFixed(4), expectedScore.toFixed(4), ...res.probs.map(x => x.toFixed(4))]
+      ];
+      const csv = csvRows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `econ408_dss_${inp.studentId || "result"}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    document.getElementById("exportBtn").addEventListener("click", exportCsv);
 
     // Initial render
     runSimulation();
